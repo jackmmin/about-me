@@ -9,7 +9,8 @@ import { clearLoadCache } from '../lib/useLoad.ts'
 // needsEnroll: 비밀번호는 통과했지만 등록된 OTP가 없음
 // needsVerify: OTP가 등록돼 있고 이번 세션에서 아직 입력하지 않음
 // ready: OTP까지 통과한 세션(aal2). 이 상태에서만 RLS가 데이터를 내준다.
-export type AuthStatus = 'loading' | 'signedOut' | 'needsEnroll' | 'needsVerify' | 'ready'
+// locked: 로그인 비밀번호 5회 실패로 계정이 잠김. 새로고침 전까지 잠금 안내 화면만 보인다.
+export type AuthStatus = 'loading' | 'signedOut' | 'needsEnroll' | 'needsVerify' | 'ready' | 'locked'
 
 export interface AuthState {
   status: AuthStatus

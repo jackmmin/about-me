@@ -1,6 +1,7 @@
 # 사진 저장용 Cloudflare Worker + R2. 배포: npm run deploy (worker 폴더에서)
 # 비밀값·프로젝트 주소는 여기 적지 않고 `npx wrangler secret put <이름>`으로 등록한다.
 #   SUPABASE_URL         Supabase 프로젝트 주소 (https://xxxx.supabase.co)
+#   SUPABASE_ANON_KEY    (선택) 앱과 같은 publishable 키. 넣으면 잠긴 계정의 사진 요청을 막는다
 #   URL_SIGNING_SECRET   사진 임시 주소 서명용 임의 문자열 (32자 이상)
 #   SUPABASE_JWT_SECRET  (선택) 예전 방식(HS256) JWT를 쓰는 프로젝트만
 name = "about-me-images"

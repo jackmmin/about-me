@@ -15,6 +15,8 @@ interface Env {
   SUPABASE_URL: string
   URL_SIGNING_SECRET: string
   SUPABASE_JWT_SECRET?: string
+  // 설정하면 잠긴 계정(014_login_lock.sql)의 사진 요청을 막는다. 앱과 같은 publishable(anon) 키
+  SUPABASE_ANON_KEY?: string
 }
 
 const URL_TTL = 60 * 60 // 임시 주소 유효 시간(초)
@@ -122,7 +124,21 @@ async function authenticate(request: Request, env: Env) {
     throw new HttpError(401, '로그인 정보가 유효하지 않습니다. 다시 로그인하세요.')
   }
   if (payload.aal !== 'aal2' || typeof payload.sub !== 'string') throw new HttpError(403, 'OTP 인증이 필요합니다.')
+  if (await isAccountLocked(base, token, env)) throw new HttpError(403, '계정이 잠겼습니다. 관리자에게 문의하세요.')
   return payload.sub
+}
+
+// 로그인 비밀번호 5회 실패로 잠긴 계정인지 Supabase에 묻는다 (본인 토큰으로 account_locked() 호출)
+// 키가 없으면 확인을 건너뛰고, 확인 자체가 실패하면 안전하게 막는다.
+async function isAccountLocked(base: string, token: string, env: Env) {
+  if (!env.SUPABASE_ANON_KEY) return false
+  const res = await fetch(`${base}/rest/v1/rpc/account_locked`, {
+    method: 'POST',
+    headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: '{}',
+  })
+  if (!res.ok) throw new HttpError(503, '계정 상태를 확인하지 못했습니다. 잠시 후 다시 시도하세요.')
+  return (await res.json()) === true
 }
 
 // 본인 폴더 안의 정상적인 경로만 허용 ('{user_id}/{entry_id}/{파일}')

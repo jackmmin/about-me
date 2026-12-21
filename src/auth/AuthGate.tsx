@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router'
 import { supabaseConfigError } from '../lib/supabase.ts'
+import { AccountLocked } from '../pages/AccountLocked.tsx'
 import { Login } from '../pages/Login.tsx'
 import { MfaEnroll } from '../pages/MfaEnroll.tsx'
 import { MfaVerify } from '../pages/MfaVerify.tsx'
@@ -22,6 +23,8 @@ export function AuthGate() {
       return <MfaVerify />
     case 'ready':
       return <Outlet />
+    case 'locked':
+      return <AccountLocked />
   }
 }
 

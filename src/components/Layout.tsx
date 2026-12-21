@@ -22,6 +22,14 @@ function BackupIcon({ className }: { className?: string }) {
   )
 }
 
+function AccountIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+      <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20a8 8 0 0 1 16 0" />
+    </svg>
+  )
+}
+
 // 무료 플랜 용량이 80%를 넘으면 모든 화면 위에 띄운다 (조회 실패 시에는 아무것도 안 보임, 결과는 6시간 캐시)
 function UsageBanner() {
   const usage = useLoad(fetchUsageCached, [])
@@ -73,6 +81,10 @@ export function Layout() {
             <BackupIcon className="size-5" />
             백업
           </NavLink>
+          <NavLink to="/account" className={sideLinkClass}>
+            <AccountIcon className="size-5" />
+            계정
+          </NavLink>
         </nav>
         <div className="mt-auto flex flex-col gap-1 px-1">
           <ThemeToggle showLabel placement="up" />
@@ -93,6 +105,9 @@ export function Layout() {
           </NavLink>
           <NavLink to="/backup" className="rounded-lg p-1.5 text-neutral-500" aria-label="백업">
             <BackupIcon className="size-5" />
+          </NavLink>
+          <NavLink to="/account" className="rounded-lg p-1.5 text-neutral-500" aria-label="계정">
+            <AccountIcon className="size-5" />
           </NavLink>
           <ThemeToggle />
           <button className="ml-1 text-sm text-neutral-500" onClick={() => void signOut()}>
