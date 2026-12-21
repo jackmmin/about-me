@@ -13,6 +13,13 @@ const config: CapacitorConfig = {
   android: {
     allowMixedContent: false,
   },
+  plugins: {
+    // 매일 기록 알림 (src/lib/reminder.ts). 아이콘: android/app/src/main/res/drawable/ic_stat_notify.xml
+    LocalNotifications: {
+      smallIcon: 'ic_stat_notify',
+      iconColor: '#171717',
+    },
+  },
 }
 
 export default config

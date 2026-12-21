@@ -3,6 +3,7 @@ import { signOut } from '../auth/useAuth.ts'
 import { fetchUsageCached, usageWarnings } from '../lib/usage.ts'
 import { useLoad } from '../lib/useLoad.ts'
 import { NAV_SECTIONS } from '../sections.ts'
+import { ReminderPrompt } from './ReminderPrompt.tsx'
 import { SectionIcon } from './SectionIcon.tsx'
 import { ThemeToggle } from './ThemeToggle.tsx'
 
@@ -120,6 +121,8 @@ export function Layout() {
         <UsageBanner />
         <Outlet />
       </main>
+
+      <ReminderPrompt />
 
       <nav
         className="fixed inset-x-0 bottom-0 z-10 grid border-t border-neutral-200 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden dark:border-neutral-800 dark:bg-neutral-950/90"

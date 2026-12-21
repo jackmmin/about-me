@@ -1,10 +1,11 @@
 name: Supabase keepalive
 
 # Supabase 무료 플랜은 7일간 요청이 없으면 프로젝트를 일시정지한다.
-# 5일마다(매월 1·6·11·16·21·26·31일, 00:00 UTC = 09:00 KST) ping()을 호출해 깨워 둔다.
+# 매일 00:00 UTC(= 09:00 KST) ping()을 호출해 깨워 둔다.
+# (예전 5일 주기는 실패가 한 번만 겹쳐도 정지될 수 있어 매일로 바꿨다. 실패하면 GitHub 알림 메일이 온다)
 on:
   schedule:
-    - cron: '0 0 */5 * *'
+    - cron: '0 0 * * *'
   workflow_dispatch:
 
 permissions:
