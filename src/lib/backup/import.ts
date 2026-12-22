@@ -1,6 +1,7 @@
 import { syncTags } from '../entries.ts'
 import { imageExt, imagePath, removeImages, uploadBackupImage } from '../images.ts'
 import { supabase } from '../supabase.ts'
+import { getSymptomSettings } from '../symptoms.ts'
 import { clearLoadCache } from '../useLoad.ts'
 import { existingIds, fetchAll } from './db.ts'
 import {
@@ -13,6 +14,7 @@ import {
   MANIFEST_PATH,
   MEALS_PATH,
   moodsPath,
+  SYMPTOMS_PATH,
   type BackupCategory,
   type BackupEntry,
   type BackupExercise,
@@ -40,6 +42,7 @@ export interface LoadedBackup {
   entries: Partial<Record<BackupCategory, BackupEntry[]>> // 새로 추가할 것만
   meals: BackupMeal[]
   exercises: BackupExercise[]
+  symptoms: string[] | null // 증상 목록. 직접 편집한 목록이 이미 있으면 null (덮어쓰지 않음)
   moods: Partial<Record<BackupCategory, BackupMood[]>> // 새로 추가할 것만
 }
 
@@ -57,7 +60,7 @@ export async function readBackup(file: Blob): Promise<LoadedBackup> {
   if (manifest.format !== BACKUP_FORMAT) throw new Error('생활기록 백업 파일이 아닙니다.')
   if (manifest.version > BACKUP_VERSION) throw new Error('더 새로운 버전의 앱에서 만든 백업입니다. 앱을 업데이트하세요.')
 
-  const loaded: LoadedBackup = { manifest, previews: [], reader, entries: {}, meals: [], exercises: [], moods: {} }
+  const loaded: LoadedBackup = { manifest, previews: [], reader, entries: {}, meals: [], exercises: [], symptoms: null, moods: {} }
   for (const category of manifest.categories) {
     if (category === 'health') {
       const meals = await reader.readJson<BackupMeal[]>(MEALS_PATH)
@@ -86,13 +89,18 @@ export async function readBackup(file: Blob): Promise<LoadedBackup> {
       loaded.meals = newMeals.filter((m) => m.meal === 'snack' || !taken.has(`${m.log_date}|${m.meal}`))
       loaded.exercises = exercises.filter((e) => !existingExercises.has(e.id))
 
-      const total = meals.length + exercises.length
+      // 증상 목록은 계정에 하나라, 직접 편집한 목록이 이미 있으면 그대로 둔다. 기록 한 건으로 센다.
+      const symptoms = reader.has(SYMPTOMS_PATH) ? await reader.readJson<string[]>(SYMPTOMS_PATH) : null
+      if (symptoms && !(await getSymptomSettings())) loaded.symptoms = symptoms
+      const symptomsAdded = loaded.symptoms ? 1 : 0
+
+      const total = meals.length + exercises.length + (symptoms ? 1 : 0)
       loaded.previews.push({
         category,
         total,
         images: 0,
-        added: loaded.meals.length + loaded.exercises.length,
-        existing: existingMeals.size + existingExercises.size,
+        added: loaded.meals.length + loaded.exercises.length + symptomsAdded,
+        existing: existingMeals.size + existingExercises.size + (symptoms ? 1 - symptomsAdded : 0),
         conflicts: newMeals.length - loaded.meals.length,
         ...dateRange([...meals.map((m) => m.log_date), ...exercises.map((e) => e.log_date)]),
       })
@@ -160,6 +168,11 @@ export async function restoreBackup(
       onProgress(`${label} 복원 중…`)
       await insertRows('meal_logs', backup.meals, (m) => `식단 ${m.log_date} ${m.meal}`, result)
       await insertRows('exercise_logs', backup.exercises, (e) => `운동 ${e.log_date} ${e.kind}`, result)
+      if (backup.symptoms) {
+        const { error } = await supabase.from('symptom_settings').insert({ items: backup.symptoms })
+        if (error) result.failed.push(`증상 목록: ${error.message}`)
+        else result.added++
+      }
       continue
     }
 

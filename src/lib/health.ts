@@ -1,4 +1,5 @@
 import { supabase } from './supabase.ts'
+import { symptomLabel } from './symptoms.ts'
 import { clearLoadCache } from './useLoad.ts'
 
 export interface ExerciseLog {
@@ -11,17 +12,6 @@ export interface ExerciseLog {
 }
 
 export type MealKey = 'breakfast' | 'lunch' | 'dinner' | 'snack'
-export type SymptomKey =
-  | 'diarrhea'
-  | 'bloating'
-  | 'pain'
-  | 'gas'
-  | 'constipation'
-  | 'nausea'
-  | 'indigestion'
-  | 'vomiting'
-  | 'dizziness'
-  | 'cold_sweat'
 
 export const MEALS: { key: MealKey; label: string }[] = [
   { key: 'breakfast', label: '아침' },
@@ -30,19 +20,6 @@ export const MEALS: { key: MealKey; label: string }[] = [
   { key: 'snack', label: '간식' },
 ]
 
-export const SYMPTOMS: { key: SymptomKey; label: string }[] = [
-  { key: 'diarrhea', label: '설사' },
-  { key: 'bloating', label: '복부팽만' },
-  { key: 'pain', label: '복통' },
-  { key: 'gas', label: '가스' },
-  { key: 'constipation', label: '변비' },
-  { key: 'nausea', label: '구역감' },
-  { key: 'indigestion', label: '소화불량' },
-  { key: 'vomiting', label: '구토' },
-  { key: 'dizziness', label: '어지러움' },
-  { key: 'cold_sweat', label: '식은땀' },
-]
-export const SYMPTOM_LABEL = Object.fromEntries(SYMPTOMS.map((s) => [s.key, s.label])) as Record<SymptomKey, string>
 export const MEAL_LABEL = Object.fromEntries(MEALS.map((m) => [m.key, m.label])) as Record<MealKey, string>
 export const SEVERITY_LABEL: Record<number, string> = { 1: '약', 2: '중', 3: '강' }
 
@@ -51,7 +28,7 @@ export interface MealLog {
   log_date: string
   meal: MealKey
   foods: string[]
-  symptoms: SymptomKey[]
+  symptoms: string[] // 기본 증상 키 또는 직접 추가한 이름 (symptoms.ts)
   severity: number | null
   note: string
 }
@@ -146,7 +123,7 @@ export interface FoodStat {
   count: number // 먹은 끼니 수
   withSymptom: number // 그중 증상이 기록된 끼니 수
   rate: number // withSymptom / count
-  symptoms: { key: SymptomKey; count: number }[] // 많이 나타난 순
+  symptoms: { key: string; count: number }[] // 많이 나타난 순
   avgSeverity: number | null
 }
 
@@ -154,10 +131,10 @@ export function analyzeFoods(meals: MealLog[]) {
   const withFood = meals.filter((m) => m.foods.length > 0)
   const baselineRate = withFood.length ? withFood.filter((m) => m.symptoms.length > 0).length / withFood.length : 0
 
-  const stats = new Map<string, { count: number; withSymptom: number; symptoms: Map<SymptomKey, number>; severities: number[] }>()
+  const stats = new Map<string, { count: number; withSymptom: number; symptoms: Map<string, number>; severities: number[] }>()
   for (const m of withFood) {
     for (const food of new Set(m.foods)) {
-      const s = stats.get(food) ?? { count: 0, withSymptom: 0, symptoms: new Map<SymptomKey, number>(), severities: [] as number[] }
+      const s = stats.get(food) ?? { count: 0, withSymptom: 0, symptoms: new Map<string, number>(), severities: [] as number[] }
       s.count++
       if (m.symptoms.length > 0) {
         s.withSymptom++
@@ -222,7 +199,7 @@ export async function searchHealth(term: string, limit = 50) {
   const matches: HealthMatch[] = []
   for (const m of meals.data as MealLog[]) {
     if (!m.foods.some((f) => f.toLowerCase().includes(lower)) && !m.note.toLowerCase().includes(lower)) continue
-    const symptoms = m.symptoms.map((s) => SYMPTOM_LABEL[s]).join(', ')
+    const symptoms = m.symptoms.map(symptomLabel).join(', ')
     matches.push({
       log_date: m.log_date,
       field: `식단 · ${MEAL_LABEL[m.meal]}`,

@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { PageHeader, StatusMessage } from '../components/ui.tsx'
 import { today } from '../lib/format.ts'
-import { analyzeFoods, listMeals, shiftDate, SYMPTOM_LABEL, SEVERITY_LABEL, type FoodStat } from '../lib/health.ts'
+import { analyzeFoods, listMeals, shiftDate, SEVERITY_LABEL, type FoodStat } from '../lib/health.ts'
+import { symptomLabel } from '../lib/symptoms.ts'
 import { useLoad } from '../lib/useLoad.ts'
 
 const RANGES = [
@@ -131,7 +132,7 @@ function FoodRow({ stat, baseline, muted }: { stat: FoodStat; baseline: number; 
       </div>
       {stat.symptoms.length > 0 && (
         <p className="mt-2 text-xs text-neutral-500">
-          {stat.symptoms.map((s) => `${SYMPTOM_LABEL[s.key]} ${s.count}`).join(' · ')}
+          {stat.symptoms.map((s) => `${symptomLabel(s.key)} ${s.count}`).join(' · ')}
           {stat.avgSeverity !== null && ` · 평균 정도 ${SEVERITY_LABEL[Math.round(stat.avgSeverity)]}`}
         </p>
       )}

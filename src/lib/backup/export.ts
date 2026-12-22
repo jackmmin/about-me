@@ -1,5 +1,6 @@
 import { downloadImage, imageExt } from '../images.ts'
 import { supabase } from '../supabase.ts'
+import { getSymptomSettings } from '../symptoms.ts'
 import { fetchAll } from './db.ts'
 import {
   BACKUP_FORMAT,
@@ -11,6 +12,7 @@ import {
   MANIFEST_PATH,
   MEALS_PATH,
   moodsPath,
+  SYMPTOMS_PATH,
   type BackupCategory,
   type BackupEntry,
   type BackupExercise,
@@ -84,6 +86,8 @@ export async function createBackup(sink: ByteSink, categories: BackupCategory[],
         )
         await zip.addJson(MEALS_PATH, meals)
         await zip.addJson(EXERCISES_PATH, exercises)
+        const symptoms = await getSymptomSettings()
+        if (symptoms) await zip.addJson(SYMPTOMS_PATH, symptoms)
         manifest.counts.health = { records: meals.length + exercises.length, images: 0 }
         continue
       }

@@ -9,6 +9,7 @@ import { Tabs } from '../components/Tabs.tsx'
 import { PageHeader, StatusMessage } from '../components/ui.tsx'
 import { formatDate, today } from '../lib/format.ts'
 import { getHealthDay, listExerciseKinds, listFoodNames, listHealthRange, MEALS, shiftDate, type MealKey } from '../lib/health.ts'
+import { useSymptomList } from '../lib/symptoms.ts'
 import { useLoad } from '../lib/useLoad.ts'
 
 const WEEKDAY = new Intl.DateTimeFormat('ko-KR', { weekday: 'narrow', timeZone: 'UTC' })
@@ -94,6 +95,7 @@ export function HealthPage() {
   const recent = useLoad(() => listHealthRange(shiftDate(today(), -6), today()), [saved])
   const { data: kinds } = useLoad(listExerciseKinds, [saved])
   const { data: foods } = useLoad(listFoodNames, [saved])
+  const symptomList = useSymptomList() // 모든 끼니 카드가 같은 증상 목록을 쓴다
 
   const recorded = new Set([...(recent.data?.exercises ?? []), ...(recent.data?.meals ?? [])].map((r) => r.log_date))
   const week = Array.from({ length: 7 }, (_, i) => shiftDate(today(), i - 6))
@@ -212,6 +214,7 @@ export function HealthPage() {
                     date={date}
                     snacks={loaded.meals.filter((x) => x.meal === 'snack')}
                     foodSuggestions={foods ?? []}
+                    symptomList={symptomList}
                     onChange={onChange}
                   />
                 ) : (
@@ -221,6 +224,7 @@ export function HealthPage() {
                     label={m.label}
                     initial={loaded.meals.find((x) => x.meal === m.key)}
                     foodSuggestions={foods ?? []}
+                    symptomList={symptomList}
                     onSaved={onChange}
                   />
                 )}

@@ -5,7 +5,7 @@
 // ├─ diary/entries.json, diary/moods.json(날짜별 컨디션), diary/images/{기록id}/{사진id}.webp (예전 사진은 .jpg)
 // ├─ photos/entries.json, photos/images/...
 // ├─ meditation/entries.json, meditation/moods.json(날짜별 마음 상태)
-// └─ health/meals.json, health/exercises.json
+// └─ health/meals.json, health/exercises.json, health/symptoms.json(직접 편집한 증상 목록, 있을 때만)
 //
 // 모든 기록은 원래 id를 그대로 담는다. 복원할 때 같은 id가 이미 있으면 건너뛴다.
 // user_id와 Storage 경로는 담지 않고, 복원할 때 현재 계정 기준으로 다시 만든다.
@@ -95,6 +95,7 @@ export function moodsPath(category: 'diary' | 'meditation') {
 }
 export const MEALS_PATH = 'health/meals.json'
 export const EXERCISES_PATH = 'health/exercises.json'
+export const SYMPTOMS_PATH = 'health/symptoms.json' // string[]. 편집한 적이 없거나 예전 백업이면 없다
 export const MANIFEST_PATH = 'manifest.json'
 
 export function backupFileName(date = new Date()) {

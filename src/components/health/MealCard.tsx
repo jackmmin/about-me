@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { deleteMeal, SEVERITY_LABEL, SYMPTOMS, saveMeal, type MealKey, type MealLog, type SymptomKey } from '../../lib/health.ts'
+import { deleteMeal, SEVERITY_LABEL, saveMeal, type MealKey, type MealLog } from '../../lib/health.ts'
+import type { SymptomList } from '../../lib/symptoms.ts'
 import { fieldClass } from '../styles.ts'
 import { TagInput } from '../TagInput.tsx'
+import { SymptomPicker } from './SymptomPicker.tsx'
 
 interface Draft {
   foods: string[]
-  symptoms: SymptomKey[]
+  symptoms: string[]
   severity: number | null
   note: string
 }
@@ -21,6 +23,7 @@ export function MealCard({
   label,
   initial,
   foodSuggestions,
+  symptomList,
   onSaved,
   onDeleted,
 }: {
@@ -29,6 +32,7 @@ export function MealCard({
   label: string
   initial: MealLog | undefined
   foodSuggestions: string[]
+  symptomList: SymptomList
   onSaved: () => void
   onDeleted?: () => void
 }) {
@@ -105,7 +109,7 @@ export function MealCard({
     else void flush()
   }
 
-  function toggleSymptom(key: SymptomKey) {
+  function toggleSymptom(key: string) {
     const symptoms = draft.symptoms.includes(key) ? draft.symptoms.filter((s) => s !== key) : [...draft.symptoms, key]
     change(symptoms.length ? { symptoms } : { symptoms, severity: null })
   }
@@ -153,30 +157,7 @@ export function MealCard({
           placeholder="먹은 음식 입력 후 Enter (예: 우유)"
         />
 
-        <div>
-          <p className="mb-1.5 text-xs text-neutral-500">식후 증상</p>
-          <div className="flex flex-wrap gap-1.5">
-            {SYMPTOMS.map((s) => {
-              const on = draft.symptoms.includes(s.key)
-              return (
-                <button
-                  key={s.key}
-                  type="button"
-                  aria-pressed={on}
-                  className={`rounded-full border px-2.5 py-1 text-xs ${
-                    on
-                      ? 'border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-900'
-                      : 'border-neutral-300 dark:border-neutral-700'
-                  }`}
-                  onClick={() => toggleSymptom(s.key)}
-                >
-                  {on && '✓ '}
-                  {s.label}
-                </button>
-              )
-            })}
-          </div>
-        </div>
+        <SymptomPicker list={symptomList} selected={draft.symptoms} onToggle={toggleSymptom} />
 
         {draft.symptoms.length > 0 && (
           <div>

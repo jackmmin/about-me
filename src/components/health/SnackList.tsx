@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { MealLog } from '../../lib/health.ts'
+import type { SymptomList } from '../../lib/symptoms.ts'
 import { secondaryClass } from '../styles.ts'
 import { MealCard } from './MealCard.tsx'
 
@@ -12,11 +13,13 @@ export function SnackList({
   date,
   snacks,
   foodSuggestions,
+  symptomList,
   onChange,
 }: {
   date: string
   snacks: MealLog[]
   foodSuggestions: string[]
+  symptomList: SymptomList
   onChange: () => void
 }) {
   // 기록이 없는 날은 빈 카드 하나를 열어 둔다.
@@ -34,6 +37,7 @@ export function SnackList({
           label={`간식 ${i + 1}`}
           initial={c.initial}
           foodSuggestions={foodSuggestions}
+          symptomList={symptomList}
           onSaved={onChange}
           onDeleted={() => setCards((prev) => prev.filter((x) => x.key !== c.key))}
         />
