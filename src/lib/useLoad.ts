@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { errorMessage } from './errorMessage.ts'
 
 // 화면 이동 캐시: 같은 cacheKey로 다시 들어오면 지난 결과를 먼저 보여주고 뒤에서 새로 불러온다.
 // 기록을 저장·삭제하면 clearLoadCache()로 비워서, 이후 화면이 지난 데이터를 보여주지 않게 한다.
@@ -26,7 +27,7 @@ export function useLoad<T>(load: () => Promise<T>, deps: unknown[], cacheKey?: s
         if (cacheKey !== undefined) cache.set(cacheKey, data)
         if (active) setState({ data, error: null, loading: false })
       },
-      (e: unknown) => active && setState({ data: null, error: e instanceof Error ? e.message : String(e), loading: false }),
+      (e: unknown) => active && setState({ data: null, error: errorMessage(e), loading: false }),
     )
     return () => {
       active = false

@@ -6,11 +6,11 @@ import { countRecords, createBackup, type BackupResult } from '../lib/backup/exp
 import { backupFileName, CATEGORIES, CATEGORY_LABEL, type BackupCategory } from '../lib/backup/format.ts'
 import { readBackup, restoreBackup, type LoadedBackup, type RestoreResult } from '../lib/backup/import.ts'
 import { openSink } from '../lib/backup/save.ts'
+import { errorMessage } from '../lib/errorMessage.ts'
 import { formatDate } from '../lib/format.ts'
 import { DB_LIMIT, fetchUsage, formatBytes, R2_LIMIT, STORAGE_LIMIT, WARN_RATIO } from '../lib/usage.ts'
 import { useLoad } from '../lib/useLoad.ts'
 
-const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
 export function BackupPage() {
   const [busy, setBusy] = useState<string | null>(null) // 진행 중인 작업 메시지
@@ -133,7 +133,7 @@ function BackupSection({ busy, setBusy }: BusyProps) {
       const categories = CATEGORIES.map((c) => c.key).filter((k) => selected.includes(k))
       setResult(await createBackup(sink, categories, setBusy))
     } catch (e) {
-      setError(errorText(e))
+      setError(errorMessage(e))
     } finally {
       setBusy(null)
     }
@@ -190,7 +190,7 @@ function RestoreSection({ busy, setBusy }: BusyProps) {
       setBackup(loaded)
       setSelected(loaded.previews.filter((p) => p.added > 0).map((p) => p.category))
     } catch (e) {
-      setError(errorText(e))
+      setError(errorMessage(e))
     } finally {
       setBusy(null)
     }
@@ -206,7 +206,7 @@ function RestoreSection({ busy, setBusy }: BusyProps) {
       setResults(await restoreBackup(session.user.id, backup, selected, setBusy))
       setBackup(null)
     } catch (e) {
-      setError(errorText(e))
+      setError(errorMessage(e))
     } finally {
       setBusy(null)
     }

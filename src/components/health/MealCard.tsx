@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { errorMessage } from '../../lib/errorMessage.ts'
 import { deleteMeal, SEVERITY_LABEL, saveMeal, type MealKey, type MealLog } from '../../lib/health.ts'
 import type { SymptomList } from '../../lib/symptoms.ts'
 import { fieldClass } from '../styles.ts'
@@ -82,7 +83,7 @@ export function MealCard({
       onSavedRef.current()
     } catch (e) {
       changed.current = true
-      setStatus({ state: 'error', message: e instanceof Error ? e.message : String(e) })
+      setStatus({ state: 'error', message: errorMessage(e) })
     } finally {
       saving.current = false
     }
@@ -138,7 +139,7 @@ export function MealCard({
       onSavedRef.current()
       onDeleted?.()
     } catch (e) {
-      setStatus({ state: 'error', message: e instanceof Error ? e.message : String(e) })
+      setStatus({ state: 'error', message: errorMessage(e) })
     } finally {
       saving.current = false
     }

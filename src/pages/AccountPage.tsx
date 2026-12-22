@@ -12,6 +12,7 @@ import {
 } from '../lib/reminder.ts'
 import { fieldClass, primaryClass } from '../components/styles.ts'
 import { PageHeader } from '../components/ui.tsx'
+import { errorMessage } from '../lib/errorMessage.ts'
 import { MIN_PASSWORD_LENGTH, passwordUpdateErrorMessage, validatePasswordChange } from '../lib/password.ts'
 import { supabase } from '../lib/supabase.ts'
 
@@ -52,7 +53,7 @@ function ReminderSettingsForm() {
     try {
       setMessage(await action())
     } catch (e) {
-      setMessage(`알림 설정에 실패했습니다: ${e instanceof Error ? e.message : String(e)}`)
+      setMessage(`알림 설정에 실패했습니다: ${errorMessage(e)}`)
     } finally {
       setSettings(loadReminderSettings())
       setPending(false)

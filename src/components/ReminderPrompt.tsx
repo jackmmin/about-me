@@ -10,6 +10,7 @@ import {
   snoozeReminderPrompt,
   syncReminder,
 } from '../lib/reminder.ts'
+import { errorMessage } from '../lib/errorMessage.ts'
 import { primaryClass, secondaryClass } from './styles.ts'
 
 // 로그인 후(Layout 안) 알림을 받지 않는 Android 앱 사용자에게 한 번 권유한다.
@@ -33,7 +34,7 @@ export function ReminderPrompt() {
       const result = await enableReminder()
       setMessage(result === 'enabled' ? `매일 ${loadReminderSettings().time}에 알려드릴게요.` : PERMISSION_DENIED_MESSAGE)
     } catch (e) {
-      setMessage(`알림을 켜지 못했습니다: ${e instanceof Error ? e.message : String(e)}`)
+      setMessage(`알림을 켜지 못했습니다: ${errorMessage(e)}`)
     } finally {
       snoozeReminderPrompt()
       setPending(false)

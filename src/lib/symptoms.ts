@@ -42,7 +42,7 @@ export function withSymptom(items: string[], rawName: string) {
 // 직접 바꾼 적이 없으면 null
 export async function getSymptomSettings() {
   const { data, error } = await supabase.from('symptom_settings').select('items').maybeSingle()
-  if (error) throw new Error(error.message) // Supabase 오류는 Error가 아니라서 화면에 메시지가 안 나온다
+  if (error) throw error
   return data ? (data.items as string[]) : null
 }
 
@@ -50,7 +50,7 @@ export async function getSymptomSettings() {
 async function updateSymptoms(edit: (items: string[]) => string[]) {
   const items = edit((await getSymptomSettings()) ?? DEFAULT_KEYS)
   const { error } = await supabase.from('symptom_settings').upsert({ items }, { onConflict: 'user_id' })
-  if (error) throw new Error(error.message)
+  if (error) throw error
   return items
 }
 

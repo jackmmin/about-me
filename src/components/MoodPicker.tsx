@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { errorMessage } from '../lib/errorMessage.ts'
 import { EMOTION_SETS, MOOD_KIND_LABEL, MOOD_SCORES, saveMood, type DailyMood, type MoodKind } from '../lib/moods.ts'
 
 // 그날의 마음 기록: 점수 하나(다시 누르면 해제) + 감정 여러 개. 누를 때마다 바로 저장한다.
@@ -28,7 +29,7 @@ export function MoodPicker({
       await saveMood(kind, next)
     } catch (e) {
       onChange(previous)
-      setError(e instanceof Error ? e.message : String(e))
+      setError(errorMessage(e))
     } finally {
       setPending(false)
     }

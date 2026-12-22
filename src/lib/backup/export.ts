@@ -1,3 +1,4 @@
+import { errorMessage } from '../errorMessage.ts'
 import { downloadImage, imageExt } from '../images.ts'
 import { supabase } from '../supabase.ts'
 import { getSymptomSettings } from '../symptoms.ts'
@@ -106,7 +107,7 @@ export async function createBackup(sink: ByteSink, categories: BackupCategory[],
           try {
             await zip.addFile(`${CATEGORY_FOLDER[category]}/${file}`, await downloadImage(img.storage_path))
           } catch (e) {
-            warnings.push(`${label} ${row.record_date} "${row.title || '제목 없음'}": 사진 1장을 받지 못해 제외 (${e instanceof Error ? e.message : e})`)
+            warnings.push(`${label} ${row.record_date} "${row.title || '제목 없음'}": 사진 1장을 받지 못해 제외 (${errorMessage(e)})`)
             continue
           }
           images.push({ id: img.id, file, caption: img.caption, sort_order: img.sort_order, created_at: img.created_at })

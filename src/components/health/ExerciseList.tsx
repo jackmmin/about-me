@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { errorMessage } from '../../lib/errorMessage.ts'
 import { addExercise, deleteExercise, type ExerciseLog } from '../../lib/health.ts'
 import { fieldClass, secondaryClass } from '../styles.ts'
 
@@ -27,7 +28,7 @@ export function ExerciseList({
       await action()
       onChange()
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(errorMessage(e))
     } finally {
       setPending(false)
     }

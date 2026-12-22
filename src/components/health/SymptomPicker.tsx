@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { errorMessage } from '../../lib/errorMessage.ts'
 import { SYMPTOM_NAME_MAX, symptomLabel, type SymptomList } from '../../lib/symptoms.ts'
 import { fieldClass, secondaryClass } from '../styles.ts'
 
@@ -31,7 +32,7 @@ export function SymptomPicker({
     try {
       await action()
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(errorMessage(e))
     } finally {
       setBusy(false)
     }

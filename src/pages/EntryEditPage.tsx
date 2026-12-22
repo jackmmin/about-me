@@ -8,6 +8,7 @@ import { dangerClass, fieldClass, primaryClass, secondaryClass } from '../compon
 import { TagInput } from '../components/TagInput.tsx'
 import { PageHeader, StatusMessage } from '../components/ui.tsx'
 import { deleteEntry, getEntry, listTags, saveEntry, type EntryDraft } from '../lib/entries.ts'
+import { errorMessage } from '../lib/errorMessage.ts'
 import { today } from '../lib/format.ts'
 import { ENTRY_TYPE_LABEL, ENTRY_TYPE_PATH, type Entry, type EntryType } from '../lib/types.ts'
 import { useLoad } from '../lib/useLoad.ts'
@@ -105,7 +106,7 @@ function EntryForm({
       const entryId = await saveEntry(session.user.id, draft, original, setProgress)
       navigate(`/entries/${entryId}`, { replace: true })
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
+      setError(errorMessage(err))
       setProgress(null)
     }
   }
@@ -117,7 +118,7 @@ function EntryForm({
       await deleteEntry(original)
       navigate(ENTRY_TYPE_PATH[type], { replace: true })
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
+      setError(errorMessage(err))
       setProgress(null)
     }
   }

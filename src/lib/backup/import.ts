@@ -1,4 +1,5 @@
 import { syncTags } from '../entries.ts'
+import { errorMessage } from '../errorMessage.ts'
 import { imageExt, imagePath, removeImages, uploadBackupImage } from '../images.ts'
 import { supabase } from '../supabase.ts'
 import { getSymptomSettings } from '../symptoms.ts'
@@ -183,7 +184,7 @@ export async function restoreBackup(
         await restoreEntry(userId, backup.reader, CATEGORY_FOLDER[category], entry)
         result.added++
       } catch (e) {
-        result.failed.push(`${entry.record_date} "${entry.title || '제목 없음'}": ${e instanceof Error ? e.message : e}`)
+        result.failed.push(`${entry.record_date} "${entry.title || '제목 없음'}": ${errorMessage(e)}`)
       }
     }
     await insertRows('daily_moods', backup.moods[category] ?? [], (m) => `마음 기록 ${m.mood_date}`, result)
